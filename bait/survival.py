@@ -92,7 +92,7 @@ class HazardModel:
     # features ---------------------------------------------------------
     def _base_feats(self, r: Record) -> dict[str, float]:
         f = {f"trig={t}": float(r.trigger == t) for t in TRIGGER_TYPES[1:]}
-        f["clock"] = r.trigger_t / 60.0
+        f["clock=" + ("early" if r.trigger_t < 20 else "mid" if r.trigger_t < 45 else "late")] = 1.0
         f[f"role={r.role or 'na'}"] = 1.0
         f[f"map={r.map}"] = 1.0
         f[f"team={r.team}"] = 1.0
@@ -105,7 +105,8 @@ class HazardModel:
         return {f"tpiece={piece:02d}": 1.0}
 
     def _expand(self, recs: list[Record]):
-        rows, ys, ws = [], [], []
+        """Person-period expansion, aggregated over identical covariate rows (binomial counts)."""
+        agg: dict[tuple, list] = {}
         nb = self.n_bins
         for r in recs:
             base = self._base_feats(r)
@@ -119,10 +120,12 @@ class HazardModel:
                 last = min(int(et // self.bin_s), nb - 1)
                 for b in range(last + 1):
                     f = dict(base); f.update(self._time_feats(b))
-                    rows.append(f)
-                    ys.append(1.0 if (r.event and b == last and et < self.horizon_s) else 0.0)
-                    ws.append(w)
-        return rows, np.array(ys), np.array(ws)
+                    key = tuple(sorted(f.items()))
+                    cell = agg.setdefault(key, [f, 0.0, 0.0])
+                    cell[1] += w * (1.0 if (r.event and b == last and et < self.horizon_s) else 0.0)
+                    cell[2] += w
+        rows = [c[0] for c in agg.values()]
+        return rows, np.array([c[1] for c in agg.values()]), np.array([c[2] for c in agg.values()])
 
     def _matrix(self, rows: list[dict[str, float]]) -> np.ndarray:
         idx = {c: i for i, c in enumerate(self.columns)}
@@ -137,17 +140,18 @@ class HazardModel:
 
     # fit ---------------------------------------------------------------
     def fit(self, recs: list[Record], iters: int = 50) -> "HazardModel":
-        rows, y, w = self._expand(recs)
+        rows, ev, w = self._expand(recs)  # ev = weighted events, w = weighted trials
         cols = sorted({k for f in rows for k in f})
         self.columns = cols
         self.group_cols = {c for c in cols if c.startswith(("team=", "player="))}
         X = self._matrix(rows)
         pen = np.array([self.l2_group if c in self.group_cols else self.l2_fixed for c in cols] + [0.0])
         beta = np.zeros(X.shape[1])
-        beta[-1] = math.log(max(y.mean(), 1e-3) / max(1 - y.mean(), 1e-3))
-        for _ in range(iters):  # Newton / IRLS
-            p = 1 / (1 + np.exp(-(X @ beta)))
-            g = X.T @ (w * (y - p)) - pen * beta
+        rate = ev.sum() / max(w.sum(), 1e-9)
+        beta[-1] = math.log(max(rate, 1e-3) / max(1 - rate, 1e-3))
+        for _ in range(iters):  # Newton / IRLS on binomial counts
+            p = 1 / (1 + np.exp(-np.clip(X @ beta, -30, 30)))
+            g = X.T @ (ev - w * p) - pen * beta
             H = (X * (w * p * (1 - p))[:, None]).T @ X + np.diag(pen + 1e-9)
             step = np.linalg.solve(H, g)
             beta += step
@@ -158,13 +162,18 @@ class HazardModel:
 
     # predict -----------------------------------------------------------
     def survival_curve(self, rec_like: Record) -> np.ndarray:
-        """S(t) at the end of each bin."""
+        """S(t) at the end of each bin (memoised on the covariate pattern)."""
         base = self._base_feats(rec_like)
+        key = tuple(sorted(base.items()))
+        cache = self.__dict__.setdefault("_curve_cache", {})
+        if key in cache:
+            return cache[key]
         rows = []
         for b in range(self.n_bins):
             f = dict(base); f.update(self._time_feats(b)); rows.append(f)
-        h = 1 / (1 + np.exp(-(self._matrix(rows) @ self.beta)))
-        return np.cumprod(1 - h)
+        h = 1 / (1 + np.exp(-np.clip(self._matrix(rows) @ self.beta, -30, 30)))
+        cache[key] = np.cumprod(1 - h)
+        return cache[key]
 
     def p_rotate_by(self, rec_like: Record, t: float) -> float:
         S = self.survival_curve(rec_like)

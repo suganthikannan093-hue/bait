@@ -13,19 +13,31 @@ from .validate import evaluate, split_forward
 from .zones import site_zones
 
 
-def build(rounds, focus_team: str, out: Path, source: str) -> dict:
+def build(rounds, focus_team, out: Path, source: str, names: dict[str, str] | None = None,
+          min_rounds: int = 150) -> dict:
+    """focus_team: a team id/name or a list of them (e.g. Cloud9 + Cloud9 GC)."""
+    from .real import KNOWN_SITES
+    names = names or {}
+    focus = [focus_team] if isinstance(focus_team, str) else list(focus_team)
     by_map = defaultdict(list)
     for r in rounds:
         by_map[r.map].append(r)
-    result = {"source": source, "focus_team": focus_team, "maps": {}}
-    for map_name, rs in by_map.items():
-        zones = site_zones(rs)
+    label = lambda t: names.get(t, t)
+    result = {"source": source, "focus_team": " + ".join(label(t) for t in focus), "maps": {}}
+    for map_name, rs in sorted(by_map.items()):
+        if len(rs) < min_rounds or sum(1 for r in rs if r.plant) < 20:
+            continue
+        zones = site_zones(rs, known_sites=KNOWN_SITES.get(map_name.lower()))
         recs = [rec for r in rs for rec in rotation_records(r, zones)]
+        for rec in recs:
+            rec.player_name = rec.player_name or rec.player
+        if len(recs) < 50:
+            continue
         train, test = split_forward(recs)
         metrics, _ = evaluate(train, test)
         league = C.league_rates(train)
         teams = sorted({r.team for r in recs})
-        team_cards = {t: C.player_cards(train, test, t, map_name) for t in teams}
+        team_cards = {label(t): C.player_cards(train, test, t, map_name) for t in teams}
         pts = [(s.x, s.y) for r in rs[:400] for tr in r.tracks.values() for s in tr]
         result["maps"][map_name] = {
             "zones": [{"name": z.name, "cx": z.cx, "cy": z.cy, "radius": z.radius, "hull": z.hull,
@@ -35,7 +47,11 @@ def build(rounds, focus_team: str, out: Path, source: str) -> dict:
             "validation": metrics,
             "n_records": len(recs), "n_rounds": len(rs),
             "teams": {t: {"cards": cs, "recipes": C.fake_recipes(cs, zones)} for t, cs in team_cards.items()},
-            "selfscout": {"team": focus_team, "fakeability": C.fakeability(team_cards.get(focus_team, []), league)},
+            "selfscout": {"team": result["focus_team"],
+                          "fakeability": C.fakeability([c for t in focus for c in team_cards.get(label(t), [])], league)},
+            "n_triggers": len({(r.series_id, r.game_id, r.round, r.trigger, r.trigger_zone) for r in recs}),
+            "n_rotations": sum(1 for r in recs if r.event),
+            "n_interval": sum(1 for r in recs if r.event and r.interval),
         }
     out.mkdir(parents=True, exist_ok=True)
     (out / "bait.json").write_text(json.dumps(result, indent=1))
@@ -52,20 +68,25 @@ def main(argv=None):
     rl.add_argument("--team", default="Cloud9")
     rl.add_argument("--out", default="out/real")
     rl.add_argument("--limit", type=int, default=0)
+    rl.add_argument("--workers", type=int, default=6)
+    rl.add_argument("--no-low-rate", action="store_true", help="drop 1 Hz VCT Americas 2025 series")
     a = ap.parse_args(argv)
     if a.cmd == "demo":
         rounds, _, _ = make_league(n_series=a.series)
-        res = build(rounds, "Cloud9", Path(a.out), "synthetic")
+        res = build(rounds, "Cloud9", Path(a.out), "synthetic", min_rounds=0)
     else:
-        from .grid_reader import data_dir, read_series
-        files = sorted((data_dir() / "val").glob("events_*_grid.jsonl.zst"))
-        if a.limit:
-            files = files[: a.limit]
-        rounds = [r for f in files for r in read_series(f)]
-        res = build(rounds, a.team, Path(a.out), "grid")
+        from .real import load_rounds, team_names
+        from .grid_reader import data_dir
+        rounds, errors, n_series = load_rounds(a.limit, workers=a.workers, include_low_rate=not a.no_low_rate)
+        print(f"series={n_series} rounds={len(rounds)} errors={len(errors)}")
+        for e in errors[:10]:
+            print("  ", e)
+        names = team_names(data_dir())
+        focus = [tid for tid, n in names.items() if n.startswith(a.team)]
+        res = build(rounds, focus, Path(a.out), "grid", names)
     for m, v in res["maps"].items():
         val = v["validation"]
-        print(f"{m}: rounds={v['n_rounds']} records={v['n_records']} "
+        print(f"{m}: triggers={v.get('n_triggers')} rotations={v.get('n_rotations')} rounds={v['n_rounds']} records={v['n_records']} "
               f"C-index model={val['c_index']['model']:.3f} vs league={val['c_index']['league_km']:.3f}; "
               f"Brier@6s model={val['brier']['model']:.3f} league={val['brier']['league_km']:.3f} "
               f"global={val['brier']['global']:.3f}")

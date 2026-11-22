@@ -76,7 +76,11 @@ def read_series(path: Path, series_meta: dict | None = None) -> list[Round]:
                 if gid:
                     rolled_back.add(gid)
                 continue
-            g = _game(state, game_id)
+            if typ == "series-started-game":
+                tgt_id = (ev.get("target") or {}).get("id")
+                g = _game(state, tgt_id)
+            else:
+                g = _game(state, game_id)
             if typ == "series-started-game" and g:
                 game_id = g.get("id")
                 map_name = (g.get("map") or {}).get("name", "unknown")

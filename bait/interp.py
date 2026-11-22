@@ -7,8 +7,15 @@ from dataclasses import dataclass
 from .model import Sample
 
 
+STATIONARY_CM = 300.0
+
+
 def position_at(track: list[Sample], t: float, max_gap_s: float = 3.0) -> tuple[float, float] | None:
-    """Interpolated (x, y) at time t, or None if t falls in a gap longer than max_gap_s."""
+    """Interpolated (x, y) at time t, or None if t falls in a gap longer than max_gap_s.
+
+    Exception: a long gap whose two bracketing samples are within STATIONARY_CM of each
+    other is a player holding a spot (GRID only emits positions on events), so we keep it.
+    """
     if not track:
         return None
     ts = [s.t for s in track]
@@ -18,7 +25,7 @@ def position_at(track: list[Sample], t: float, max_gap_s: float = 3.0) -> tuple[
     if i == 0 or i == len(ts):
         return None
     a, b = track[i - 1], track[i]
-    if b.t - a.t > max_gap_s:
+    if b.t - a.t > max_gap_s and ((b.x - a.x) ** 2 + (b.y - a.y) ** 2) ** 0.5 > STATIONARY_CM:
         return None
     w = (t - a.t) / (b.t - a.t)
     return a.x + w * (b.x - a.x), a.y + w * (b.y - a.y)

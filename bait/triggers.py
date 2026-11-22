@@ -5,7 +5,7 @@ from dataclasses import dataclass, asdict
 
 from .interp import first_crossing, position_at
 from .model import Round
-from .zones import Zone, zone_of
+from .zones import Zone, hold_zone, zone_of
 
 TRIGGER_TYPES = ("util1", "util2", "util3", "kill", "sight")
 
@@ -45,7 +45,7 @@ class Record:
 
 
 def anchors(r: Round, zones: list[Zone], ref_t: float = 15.0, dwell_s: float = 5.0,
-            max_gap_s: float = 3.0) -> dict[str, str]:
+            max_gap_s: float = 8.0) -> dict[str, str]:
     """Defender -> site zone they hold at ref_t (must be there for the dwell window)."""
     out = {}
     for p in r.defenders():
@@ -53,7 +53,7 @@ def anchors(r: Round, zones: list[Zone], ref_t: float = 15.0, dwell_s: float = 5
         names = []
         for t in (ref_t - dwell_s, ref_t - dwell_s / 2, ref_t):
             pos = position_at(tr, t, max_gap_s)
-            z = zone_of(zones, *pos) if pos else None
+            z = hold_zone(zones, *pos) if pos else None
             names.append(z.name if z else None)
         if names[-1] and names.count(names[-1]) >= 2:
             out[p] = names[-1]
@@ -98,11 +98,13 @@ def find_triggers(r: Round, zones: list[Zone], window_s: float = 4.0, near_m: fl
 
 
 def rotation_records(r: Round, zones: list[Zone], move_cm: float = 1500.0, max_gap_s: float = 3.0,
-                     horizon_s: float = 30.0) -> list[Record]:
+                     horizon_s: float = 30.0, ref_t: float = 15.0) -> list[Record]:
     zmap = {z.name: z for z in zones}
-    anch = anchors(r, zones, max_gap_s=max_gap_s)
+    anch = anchors(r, zones)
     recs: list[Record] = []
     for trig in find_triggers(r, zones, max_gap_s=max_gap_s):
+        if trig.t < ref_t:
+            continue  # anchors are only established at ref_t
         tz = zmap[trig.zone]
         for p, a in anch.items():
             if a == trig.zone:
@@ -115,14 +117,16 @@ def rotation_records(r: Round, zones: list[Zone], move_cm: float = 1500.0, max_g
                 continue
             d0 = tz.dist(*pos0)
             az = zmap[a]
+            if not az.holds(*pos0):
+                continue  # already off their site when the trigger happened
 
             def rotated(x, y, d0=d0, tz=tz, az=az):
-                return tz.contains(x, y) or (not az.contains(x, y) and d0 - tz.dist(x, y) >= move_cm)
+                return tz.holds(x, y) or (not az.holds(x, y) and d0 - tz.dist(x, y) >= move_cm)
 
             ends = [(r.end_t, "round_end"), (trig.t + horizon_s, "round_end")]
             if death is not None:
                 ends.append((death, "death"))
-            if r.plant is not None and r.plant.t > trig.t and az.contains(r.plant.x, r.plant.y):
+            if r.plant is not None and r.plant.t > trig.t and az.holds(r.plant.x, r.plant.y):
                 ends.append((r.plant.t, "plant_at_anchor"))
             t_end, reason = min(ends)
             cr = first_crossing(r.tracks.get(p, []), trig.t, t_end, rotated, max_gap_s)

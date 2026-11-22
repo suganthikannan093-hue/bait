@@ -17,6 +17,10 @@ class Zone:
     radius: float
     hull: list[tuple[float, float]]
     n_plants: int
+    hold_radius: float = 0.0   # area a defender "holds" for this site (angles off the plant spots)
+
+    def holds(self, x: float, y: float) -> bool:
+        return math.hypot(x - self.cx, y - self.cy) <= self.hold_radius
 
     def contains(self, x: float, y: float) -> bool:
         return math.hypot(x - self.cx, y - self.cy) <= self.radius
@@ -98,7 +102,15 @@ def site_zones(rounds: list[Round], known_sites: int | None = None, margin: floa
                           radius=float(np.percentile(dist, 90) + margin),
                           hull=convex_hull([tuple(map(float, p)) for p in members]),
                           n_plants=int(len(members))))
+    for z in zones:  # hold area: generous, but never past the midpoint to the next site
+        nearest = min((math.hypot(z.cx - o.cx, z.cy - o.cy) for o in zones if o is not z), default=1e9)
+        z.hold_radius = float(min(max(z.radius * 1.8, 2500.0), 0.5 * nearest))
     return zones
+
+
+def hold_zone(zones: list[Zone], x: float, y: float) -> Zone | None:
+    inside = [z for z in zones if z.holds(x, y)]
+    return min(inside, key=lambda z: z.dist(x, y)) if inside else None
 
 
 def zone_of(zones: list[Zone], x: float, y: float) -> Zone | None:
