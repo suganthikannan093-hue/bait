@@ -76,7 +76,10 @@ def _round(rng, sid, gid, number, att, dfn, players, propensity, day) -> Round:
     aps = [p for p, pl in roster.items() if pl.team == att]
     # defender setup: 2 on A, 2 on B, 1 mid roamer
     posts = ["A", "A", "B", "B", "MID"]
-    order = rng.permutation(4).tolist() + [4]
+    order = [0, 1, 2, 3, 4]  # stable roles per team (player k holds posts[k]) ...
+    if rng.random() < 0.15:  # ... with occasional swaps between the two sites
+        i, j = int(rng.integers(0, 2)), int(rng.integers(2, 4))
+        order[i], order[j] = order[j], order[i]
     post_of = {dps[i]: posts[order[i]] for i in range(5)}
     def post_xy(p):
         if post_of[p] == "MID":

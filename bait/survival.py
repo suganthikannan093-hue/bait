@@ -100,8 +100,9 @@ class HazardModel:
         return f
 
     def _time_feats(self, b: int) -> dict[str, float]:
-        t = (b + 0.5) * self.bin_s / self.horizon_s
-        return {"t1": t, "t2": t * t, "t3": t ** 3}
+        # piecewise-constant baseline hazard in 2 s pieces (flexible, no shape assumption)
+        piece = min(int(b * self.bin_s // 2.0), int(self.horizon_s // 2.0) - 1)
+        return {f"tpiece={piece:02d}": 1.0}
 
     def _expand(self, recs: list[Record]):
         rows, ys, ws = [], [], []
