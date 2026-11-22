@@ -94,6 +94,9 @@ class HazardModel:
         f = {f"trig={t}": float(r.trigger == t) for t in TRIGGER_TYPES[1:]}
         f["clock=" + ("early" if r.trigger_t < 20 else "mid" if r.trigger_t < 45 else "late")] = 1.0
         f[f"role={r.role or 'na'}"] = 1.0
+        f[f"dist={min(int(r.dist0 // 1500), 4)}"] = 1.0          # 0-15 m, 15-30 m, ... 60 m+
+        f[f"order={min(r.order, 3)}"] = 1.0
+        f[f"adv={max(-2, min(2, r.alive_att - r.alive_def))}"] = 1.0
         f[f"map={r.map}"] = 1.0
         f[f"team={r.team}"] = 1.0
         f[f"player={r.player}"] = 1.0

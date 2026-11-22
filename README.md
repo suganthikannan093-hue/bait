@@ -8,7 +8,7 @@ Built for the Cloud9 x JetBrains *Sky's The Limit* Hackathon 2026, Category 1 (V
 
 ## Status
 
-Scaffold. Everything runs end to end on **synthetic** matches, so the repo works without GRID data. See [`docs/DESIGN.md`](docs/DESIGN.md).
+Pipeline runs end to end on the real GRID VALORANT feeds (818 valid series, 40,633 rounds) and on **synthetic** matches (so the repo works without GRID data). See [`docs/DESIGN.md`](docs/DESIGN.md) and the first real-data results in [`docs/RESULTS_REAL.md`](docs/RESULTS_REAL.md).
 
 ## Quick start (synthetic data)
 
@@ -25,11 +25,15 @@ cd web && npm install && npm run dev
 
 The GRID data is licensed **for this hackathon only**. Never commit it, or anything extracted from it, to this repo.
 
+> **AI tools and the data:** the licence requires that any AI assistant or coding agent used on the data has its *opt-out from training on / retaining your inputs* switched **on** where the tool offers it (JetBrains AI Assistant / Junie data-sharing settings, and any other assistant used on this project). Check this before pointing a tool at the data folder.
+
 ```bash
 # clone the data NEXT TO this repo, never inside it
-git clone https://github.com/cloud9esports/stl-hackathon-2026-grid-starter.git ../stl-hackathon-2026-grid-starter
-export STL_DATA_DIR=../stl-hackathon-2026-grid-starter
-uv run python -m bait real --team "Cloud9" --out out/real   # out/real is git-ignored
+git clone --filter=blob:none --sparse https://github.com/cloud9esports/stl-hackathon-2026-grid-starter.git ../grid-data
+git -C ../grid-data sparse-checkout set val val-ability-supplements meta
+export STL_DATA_DIR=../grid-data
+uv run python -m bait real --team "Cloud9" --out out/real/full   # out/real is git-ignored; ~3 min on 6 cores
+cp out/real/full/bait.json web/public/data/real/bait.json        # also git-ignored; open the app with ?data=real
 ```
 
 Before every push: `git ls-files | grep -Ei '\.(zst|jsonl|parquet|sqlite|duckdb)$|stl-hackathon-2026-grid-starter'` must print nothing (`scripts/check_no_data.sh` runs this).

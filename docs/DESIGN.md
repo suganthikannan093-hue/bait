@@ -162,7 +162,11 @@ Gate: the JetBrains trial codes arrive within 5 business days *after Devpost reg
 | 1–8 Jan | Video, methodology write-up, tooling write-up, AI-workflow case study |
 | 9–12 Jan | Buffer; Suganthi approves public repo + submission |
 
-## 10. Risks
+## 10. Real-data status
+
+First full run on 818 real series: see [`RESULTS_REAL.md`](RESULTS_REAL.md). Model-level timing beats the league baseline held out (C 0.59 vs 0.55), and calibration is good on the big maps. Player-level cards need pooling before they can carry confident claims.
+
+## 11. Risks
 
 * **Sparse samples in quiet periods** → interval censoring; `max_gap_s` sensitivity analysis reported.
 * **Noisy anchor labels** (players who roam) → minimum dwell time; roamers become their own "role" group.
