@@ -1,0 +1,60 @@
+# ---------------------------------------------------------------
+# GRID esports data: licensed for the hackathon ONLY.
+# Never commit raw feeds, ability supplements, meta tables, or any
+# decompressed / extracted / derived copies that contain the data.
+# Keep the data repo OUTSIDE this project (see README).
+# ---------------------------------------------------------------
+stl-hackathon-2026-grid-starter/
+grid-data/
+data/raw/
+data/grid/
+data/extracted/
+data/cache/
+*.zst
+*.jsonl
+*.jsonl.gz
+*.parquet
+*.feather
+*.arrow
+*.sqlite
+*.sqlite3
+*.db
+*.duckdb
+*.duckdb.wal
+*.npz
+*.pkl
+*.pickle
+meta/*.csv
+**/series.csv
+**/games.csv
+**/rosters.csv
+**/players.csv
+**/teams.csv
+**/tournaments.csv
+**/characters.csv
+# Pipeline outputs built from real GRID data go here and stay local.
+out/real/
+web/public/data/real/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+build/
+dist/
+
+# Node
+node_modules/
+web/dist/
+
+# Editors / OS (JetBrains .idea, .junie and .air are kept on purpose as
+# evidence of JetBrains tool use, except per-user workspace files)
+.idea/workspace.xml
+.idea/shelf/
+.idea/usage.statistics.xml
+.DS_Store
+.env
+.env.*
