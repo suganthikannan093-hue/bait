@@ -34,6 +34,8 @@ uv run python -m bait real --team "Cloud9" --out out/real   # out/real is git-ig
 
 Before every push: `git ls-files | grep -Ei '\.(zst|jsonl|parquet|sqlite|duckdb)$|stl-hackathon-2026-grid-starter'` must print nothing (`scripts/check_no_data.sh` runs this).
 
+![Opponent view on synthetic data](docs/img/scaffold-opponent-view.png)
+
 ## Layout
 
 | Path | What |
