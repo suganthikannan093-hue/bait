@@ -1,4 +1,4 @@
-import type { MapData, Pt, TrigStat } from "./types";
+import type { Cell, MapData, Pt } from "./types";
 
 const PALETTE = ["#4aa3ff", "#f2cc60", "#3fd1c5", "#c297ff", "#ff8a65"];
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]!));
@@ -24,22 +24,22 @@ export function mapSvg(m: MapData, highlight?: string): string {
 }
 
 /** "% still on site" vs seconds after the trigger, one line per trigger type. */
-export function survivalSvg(trigs: TrigStat[], mark = 6): string {
+export function survivalSvg(trigs: Cell[], mark = 6): string {
   const W = 320, H = 150, L = 34, B = 22, T = 8, R = 8;
   const tmax = 20;
   const x = (t: number) => L + (t / tmax) * (W - L - R);
   const y = (s: number) => T + (1 - s) * (H - T - B);
-  const lines = trigs.filter((t) => t.enough).map((t, i) => {
+  const lines = trigs.filter((t) => t.shown && t.curve).map((t, i) => {
     let d = "";
     let prev: Pt | null = null;
-    for (const p of t.curve) {
+    for (const p of t.curve!) {
       if (!prev) d += `M${x(p.t)},${y(p.s)}`;
       else d += `H${x(p.t)}V${y(p.s)}`;
       prev = p;
     }
     return `<path d="${d}" fill="none" stroke="${PALETTE[i % PALETTE.length]}" stroke-width="2"/>`;
   }).join("");
-  const legend = trigs.filter((t) => t.enough).map((t, i) =>
+  const legend = trigs.filter((t) => t.shown && t.curve).map((t, i) =>
     `<span class="badge" style="color:${PALETTE[i % PALETTE.length]};border-color:${PALETTE[i % PALETTE.length]}">${esc(t.label)}</span>`).join("");
   const ticks = [0, 5, 10, 15, 20].map((t) => `<text x="${x(t)}" y="${H - 6}" font-size="10" text-anchor="middle" fill="#8b949e">${t}s</text>`).join("");
   const yt = [0, 0.5, 1].map((s) => `<text x="${L - 4}" y="${y(s) + 3}" font-size="10" text-anchor="end" fill="#8b949e">${s * 100}%</text>`).join("");

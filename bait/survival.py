@@ -81,6 +81,7 @@ class HazardModel:
     l2_fixed: float = 1.0
     l2_group: float = 25.0      # shrinkage on team/player offsets (partial pooling)
     imputations: int = 4
+    groups: bool = True         # False = league norm (no team/player offsets), used for "expected" rates
     columns: list[str] = field(default_factory=list)
     group_cols: set[str] = field(default_factory=set)
     beta: np.ndarray | None = None
@@ -98,8 +99,9 @@ class HazardModel:
         f[f"order={min(r.order, 3)}"] = 1.0
         f[f"adv={max(-2, min(2, r.alive_att - r.alive_def))}"] = 1.0
         f[f"map={r.map}"] = 1.0
-        f[f"team={r.team}"] = 1.0
-        f[f"player={r.player}"] = 1.0
+        if self.groups:
+            f[f"team={r.team}"] = 1.0
+            f[f"player={r.player}"] = 1.0
         return f
 
     def _time_feats(self, b: int) -> dict[str, float]:
@@ -152,13 +154,28 @@ class HazardModel:
         beta = np.zeros(X.shape[1])
         rate = ev.sum() / max(w.sum(), 1e-9)
         beta[-1] = math.log(max(rate, 1e-3) / max(1 - rate, 1e-3))
-        for _ in range(iters):  # Newton / IRLS on binomial counts
+        def objective(b: np.ndarray) -> float:  # penalised binomial log-likelihood
+            eta = np.clip(X @ b, -30, 30)
+            return float(ev @ eta - w @ np.logaddexp(0, eta) - 0.5 * pen @ (b * b))
+
+        obj = objective(beta)
+        for _ in range(iters):  # damped Newton / IRLS on binomial counts
             p = 1 / (1 + np.exp(-np.clip(X @ beta, -30, 30)))
             g = X.T @ (ev - w * p) - pen * beta
-            H = (X * (w * p * (1 - p))[:, None]).T @ X + np.diag(pen + 1e-9)
+            H = (X * (w * p * (1 - p))[:, None]).T @ X + np.diag(pen + 1e-6)
             step = np.linalg.solve(H, g)
-            beta += step
-            if np.max(np.abs(step)) < 1e-6:
+            mx = np.max(np.abs(step))
+            if mx > 3:
+                step *= 3 / mx
+            a = 1.0
+            while a > 1e-4:  # step-halving so the objective never gets worse
+                new = objective(beta + a * step)
+                if new >= obj - 1e-9:
+                    break
+                a /= 2
+            beta = beta + a * step
+            obj = new
+            if np.max(np.abs(a * step)) < 1e-6:
                 break
         self.beta = beta
         return self

@@ -49,3 +49,37 @@ The model wins on the maps with the most data. On Breeze (0.522 vs 0.556) and Fr
 1. **Sentinels: Zellsis, Lotus**, anchors A in 71% of defence rounds. Leaves A within 6 s after 1 utility elsewhere in **17% (6/36, 95% CI 8–32%)**, against a league rate of 20%: hard to pull with a single piece of utility. Held-out: no later Lotus rounds.
 2. **Nos Sweat Blossom: Vale, Haven**, anchors A (53%). After 1 utility elsewhere: **22% (6/27, CI 11–41%)**, held out 2/8 ✓. After 2+ utility: **41% (7/17, CI 22–64%)**, held out 1/4 ✓.
 3. **Cloud9: neT, Lotus (self-scout)**, anchors A (46%). After 1 utility elsewhere: **4% (1/26, CI 1–19%)**, against a league rate of 20%. Very disciplined against single-utility fakes. No held-out rounds.
+
+## Run 2 — 23 Nov 2026 (cards v2)
+
+Changes: ability-supplement frames (~5 Hz around each cast) merged into the caster's track;
+every trigger episode in a round counted (a utility *burst* is one trigger typed by its size,
+8 s refractory per type and site); damped Newton with step-halving in the hazard fit (the
+undamped fit could diverge); player cards pooled across maps; team × site cards as fallback;
+fake recipes pick the best fake site on 3-site maps; and a pre-specified evidence rule.
+
+**Evidence rule (set before looking at held-out results).** Per entity (player, or team × site),
+the earliest 70% of its series are train and the latest 30% held out. A cell is shown only with
+≥15 train and ≥6 held-out exposures (one per round and trigger family), and if the held-out
+series agree: a "differs from league" claim (train 95% Wilson CI excludes the league-expected
+rate for the same situations) must point the same way; a "typical" claim must have its held-out
+rate inside the train CI. Everything else is labelled *insufficient evidence*. "League-expected"
+comes from the hazard model without team/player terms, fitted on the earlier series per map.
+
+| | Run 1 | Run 2 |
+|---|---|---|
+| Valid series / rounds | 818 / 40,633 | 818 / 40,633 |
+| Defender-trigger exposures | 56,248 | 47,831 (bursts now count once) |
+| Weighted held-out C-index, model vs league KM | 0.590 vs 0.553 | **0.607 vs 0.555** (n=11,631) |
+| Maps where the model beats the league baseline | 10 / 12 | **12 / 12** |
+| Player cells checkable, old rule (n≥8, held-out n≥3) | 68, 48.5% inside train CI | 1,064, **59.4%** |
+| Player cells passing min-sample rule | — | 538, 63.8% inside train CI |
+| Player "differs" claims replicated (direction) | — | 26 / 43 = **60.5%** |
+| Team × site "differs" claims replicated | — | 17 / 18 = **94.4%** |
+| Players with at least one shown "differs" claim | — | 24 / 803 |
+
+Honest reading: individual players' tendencies only weakly carry into later series (direction
+agreement 53% over all eligible cells, 60% for significant ones). Team × site behaviour on one map is
+much more stable, so the UI leads with team-level cards and recipes and shows player cells mostly
+as "typical" or "insufficient evidence". Nearly all recipes (2,298 of 2,303) rest on the league
+pattern for the map because single-team cells are too thin.

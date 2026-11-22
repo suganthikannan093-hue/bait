@@ -69,6 +69,8 @@ class Round:
     winner: str = ""
     low_rate: bool = False  # 1 Hz series flagged by the supplement
     date: str = ""  # ISO date, used for forward-in-time validation
+    t0_abs: float = 0.0  # UTC epoch seconds of barrier drop (round clock 0)
+    n_supp: int = 0      # position samples added from the ability supplement
 
     def defenders(self) -> list[str]:
         return [p for p, pl in self.players.items() if pl.team == self.defense_team]

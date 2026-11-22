@@ -68,12 +68,13 @@ def test_split_never_splits_a_series(league):
 def test_model_recovers_player_speed_ordering(league):
     _, players, prop, _, recs = league
     m = HazardModel().fit(recs)
-    by_player = {}
+    from dataclasses import replace
+    template = next(r for r in recs if r.trigger == "util2")
+    first = {}
     for r in recs:
-        if r.trigger == "util2":
-            by_player.setdefault(r.player, r)
-    ps = sorted(by_player)
-    pred = [m.p_rotate_by(by_player[p], 6.0) for p in ps]
+        first.setdefault(r.player, r)
+    ps = sorted(first)
+    pred = [m.p_rotate_by(replace(template, player=p, team=first[p].team, role=first[p].role), 6.0) for p in ps]
     true = [prop[p] for p in ps]
     rho = np.corrcoef(np.argsort(np.argsort(pred)), np.argsort(np.argsort(true)))[0, 1]
     assert rho > 0.6
@@ -83,3 +84,39 @@ def test_c_index_perfect_and_random():
     d = [1, 2, 3, 4]; e = [1, 1, 1, 1]
     assert c_index(d, e, [4, 3, 2, 1]) == 1.0
     assert c_index(d, e, [1, 1, 1, 1]) == 0.5
+
+
+def _rec(series, date, ev, dur, exp, trig="util1"):
+    from bait.triggers import Record
+    return Record(series, series + "g", "M", 1, date, "T", "p", "p", "sentinel", "A", trig, "B", 20.0,
+                  dur, ev, dur, dur, False, "" if ev else "round_end", expected=exp)
+
+
+def test_evidence_rule_needs_samples_and_heldout_agreement():
+    from bait.cards import INSUFFICIENT, cell, split_series
+    # a player who leaves far more often than league-expected, in early and late series alike
+    recs = [_rec(f"s{i:02d}", f"2025-01-{i + 1:02d}", i % 4 != 0, 3.0 if i % 4 else 12.0, 0.2) for i in range(30)]
+    tr, te = split_series(recs)
+    assert max(r.date for r in tr) < min(r.date for r in te)
+    c = cell(tr, te, "util1")
+    assert c["status"] == "replicated" and c["direction"] == 1 and c["shown"]
+    # same early behaviour, but the held-out series go the other way -> not shown
+    flip = recs[:21] + [_rec(f"t{i}", f"2025-03-{i + 1:02d}", False, 12.0, 0.2) for i in range(9)]
+    tr, te = split_series(flip)
+    c = cell(tr, te, "util1")
+    assert c["status"] == INSUFFICIENT and not c["shown"]
+    # too few exposures -> insufficient regardless of the rate
+    tr, te = split_series(recs[:10])
+    assert cell(tr, te, "util1")["status"] == INSUFFICIENT
+
+
+def test_utility_burst_is_one_trigger_sized_by_casts():
+    from bait.model import Cast, Player, Round
+    from bait.triggers import find_triggers
+    from bait.zones import Zone
+    z = Zone("B", 0.0, 0.0, 800.0, [], 10)
+    att = {f"a{i}": Player(f"a{i}", f"a{i}", "ATT", "duelist") for i in range(5)}
+    r = Round("s", "g", "M", 1, "ATT", "DEF", 60.0, att, {}, [Cast(20 + 0.5 * i, f"a{i}", 0, 0, "u") for i in range(3)]
+              + [Cast(40.0, "a0", 0, 0, "u")], [], None, "")
+    trigs = find_triggers(r, [z])
+    assert [(t.type, t.t) for t in trigs] == [("util3", 20.0), ("util1", 40.0)]

@@ -43,6 +43,7 @@ class Record:
     order: int = 0           # 0 = first trigger of the round, 1 = second, ...
     alive_def: int = 5       # defenders alive at trigger time
     alive_att: int = 5
+    expected: float = float("nan")  # league-norm P(leave <= 6 s) for this exact situation
 
     def as_dict(self) -> dict:
         return asdict(self)
@@ -64,49 +65,72 @@ def anchors(r: Round, zones: list[Zone], ref_t: float = 15.0, dwell_s: float = 5
     return out
 
 
+def family(trigger: str) -> str:
+    """Card-level trigger families: 1 utility, 2+ utility, kill, players seen."""
+    return {"util1": "util1", "util2": "util2+", "util3": "util2+"}.get(trigger, trigger)
+
+
 def find_triggers(r: Round, zones: list[Zone], window_s: float = 4.0, near_m: float = 800.0,
-                  max_gap_s: float = 3.0) -> list[Trigger]:
-    """First trigger of each type per zone in the round."""
+                  max_gap_s: float = 3.0, refractory_s: float = 8.0, all_triggers: bool = True) -> list[Trigger]:
+    """Info triggers per site zone.
+
+    all_triggers=True counts every episode in the round: a utility *burst* (casts within window_s
+    of each other) is one trigger whose type is its size (1, 2, 3+), placed at the burst's first
+    cast; kills and "3+ attackers seen" are separate episodes. A new episode of the same type at
+    the same site must start refractory_s after the previous one. all_triggers=False keeps only
+    the first of each type per site (the v1 behaviour).
+    """
     att = set(r.attackers())
-    found: dict[tuple[str, str], Trigger] = {}
-
-    def add(kind: str, t: float, z: str):
-        key = (kind, z)
-        if key not in found or t < found[key].t:
-            found[key] = Trigger(kind, t, z)
-
+    out: list[Trigger] = []
     casts = sorted((c for c in r.casts if c.player in att), key=lambda c: c.t)
     for z in zones:
+        last: dict[str, float] = {}
+
+        def add(kind: str, t: float):
+            if not all_triggers and kind in last:
+                return
+            if kind in last and t - last[kind] < refractory_s:
+                return
+            last[kind] = t
+            out.append(Trigger(kind, t, z.name))
+
         zc = [c for c in casts if z.dist(c.x, c.y) <= z.radius + near_m]
-        for i, c in enumerate(zc):
-            n = sum(1 for d in zc[: i + 1] if c.t - d.t <= window_s)
-            for k in (1, 2, 3):
-                if n >= k:
-                    add(f"util{k}", c.t, z.name)
-        for k in r.kills:
+        i = 0
+        while i < len(zc):  # utility bursts
+            j = i
+            while j + 1 < len(zc) and zc[j + 1].t - zc[j].t <= window_s:
+                j += 1
+            size = min(j - i + 1, 3)
+            if all_triggers:
+                add(f"util{size}", zc[i].t)
+            else:
+                for k in range(1, size + 1):
+                    add(f"util{k}", zc[i + k - 1].t)
+            i = j + 1
+        for k in sorted(r.kills, key=lambda k: k.t):
             if k.killer in att and z.contains(k.x, k.y):
-                add("kill", k.t, z.name)
-                break
-        # sight: >=3 attackers inside the zone at a sampled moment
+                add("kill", k.t)
         times = sorted({s.t for p in att for s in r.tracks.get(p, [])})
+        was = False
         for t in times:
             inside = 0
             for p in att:
                 pos = position_at(r.tracks.get(p, []), t, max_gap_s)
                 if pos and z.contains(*pos):
                     inside += 1
-            if inside >= 3:
-                add("sight", t, z.name)
-                break
-    return sorted(found.values(), key=lambda t: t.t)
+            now = inside >= 3
+            if now and not was:
+                add("sight", t)
+            was = now
+    return sorted(out, key=lambda t: t.t)
 
 
 def rotation_records(r: Round, zones: list[Zone], move_cm: float = 1500.0, max_gap_s: float = 3.0,
-                     horizon_s: float = 30.0, ref_t: float = 15.0) -> list[Record]:
+                     horizon_s: float = 30.0, ref_t: float = 15.0, all_triggers: bool = True) -> list[Record]:
     zmap = {z.name: z for z in zones}
     anch = anchors(r, zones)
     recs: list[Record] = []
-    trigs = find_triggers(r, zones, max_gap_s=max_gap_s)
+    trigs = find_triggers(r, zones, max_gap_s=max_gap_s, all_triggers=all_triggers)
     for order, trig in enumerate(trigs):
         if trig.t < ref_t:
             continue  # anchors are only established at ref_t

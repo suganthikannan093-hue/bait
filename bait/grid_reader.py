@@ -15,7 +15,7 @@ from datetime import datetime
 from pathlib import Path
 from typing import Iterator
 
-from .model import Cast, Kill, Plant, Player, Round, Sample
+from .model import Cast, Kill, Plant, Player, Round, Sample  # noqa: F401
 
 
 def data_dir() -> Path:
@@ -98,7 +98,7 @@ def read_series(path: Path, series_meta: dict | None = None) -> list[Round]:
                 t0 = when
                 cur = Round(str(env.get("seriesId")), game_id, map_name or "unknown", round_no, att, dfn, 0.0,
                             {k: v for k, v in players.items() if v.team in (att, dfn)},
-                            date=series_meta.get("date", env["occurredAt"][:10]))
+                            date=series_meta.get("date", env["occurredAt"][:10]), t0_abs=when)
             if cur is None or t0 is None:
                 continue
             t = when - t0
@@ -135,3 +135,43 @@ def _player_pos(g: dict | None, pid: str | None):
             if p.get("id") == pid and p.get("position"):
                 return float(p["position"]["x"]), float(p["position"]["y"])
     return None
+
+
+def merge_supplement(rounds: list[Round], path: Path, max_offset_ms: float = 1200.0) -> int:
+    """Add the ability supplement's movement frames (about 5 Hz around each cast) to the caster's track.
+
+    Frames are placed at occurred_at + offset_ms on the round clock. Returns samples added.
+    """
+    if not path.exists():
+        return 0
+    by_game: dict[str, list[Round]] = {}
+    for r in rounds:
+        by_game.setdefault(r.game_id, []).append(r)
+    added = 0
+    with _open(path) as fh:
+        for line in fh:
+            if not line.strip():
+                continue
+            c = json.loads(line)
+            rs = by_game.get(c.get("game_id"))
+            if not rs:
+                continue
+            t_cast = _ts(c["occurred_at"])
+            r = next((x for x in rs if x.t0_abs <= t_cast <= x.t0_abs + x.end_t), None)
+            if r is None:
+                continue
+            pid = c.get("player_id")
+            for key in ("frame_before", "frame_after"):
+                f = c.get(key)
+                if not f or abs(f.get("offset_ms", 1e9)) > max_offset_ms or not f.get("position"):
+                    continue
+                t = t_cast + f["offset_ms"] / 1000.0 - r.t0_abs
+                if 0 <= t <= r.end_t:
+                    r.tracks.setdefault(pid, []).append(Sample(t, float(f["position"]["x"]), float(f["position"]["y"])))
+                    r.n_supp += 1
+                    added += 1
+    for r in rounds:
+        if r.n_supp:
+            for pid, tr in r.tracks.items():
+                tr.sort(key=lambda s: s.t)
+    return added

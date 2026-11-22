@@ -6,7 +6,7 @@ import pickle
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
-from .grid_reader import data_dir, read_series
+from .grid_reader import data_dir, merge_supplement, read_series
 
 KNOWN_SITES = {"haven": 3, "lotus": 3}
 
@@ -43,12 +43,14 @@ def _load_one(args):
         return {"error": f"{meta['series_id']}: {e!r}"}
     for r in rounds:
         r.low_rate = meta["low_rate"]
+    if meta.get("ability_supplement"):
+        merge_supplement(rounds, path.parent.parent / meta["ability_supplement"])
     cf.write_bytes(pickle.dumps(rounds))
     return rounds
 
 
 def load_rounds(limit: int = 0, events: list[str] | None = None, workers: int = 6,
-                cache: Path = Path("out/real/cache"), include_low_rate: bool = True):
+                cache: Path = Path("out/real/cache_v2"), include_low_rate: bool = True):
     root = data_dir()
     cache.mkdir(parents=True, exist_ok=True)
     idx = [r for r in series_index(root) if not r["invalid"]]

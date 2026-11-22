@@ -173,3 +173,11 @@ First full run on 818 real series: see [`RESULTS_REAL.md`](RESULTS_REAL.md). Mod
 * **Low-rate series (1 Hz)** → flagged; excluded from the timing evaluation or modelled with wider intervals.
 * **Data volume** (about 160 GB uncompressed) → streamed, one series at a time, caching only per-round compact tracks locally (git-ignored).
 * **Licence** → no data in git; pre-push check; hosted demo shows aggregates only.
+
+## 12. Cards v2 and the evidence rule (23 Nov 2026)
+
+Player cards are pooled across maps; team × site cards are the fallback; recipes choose the
+fake site and trigger with the most expected leavers per utility, preferring team evidence and
+falling back to the league pattern for the map. No number reaches the UI unless its cell passes
+the evidence rule in `bait/cards.py` (min train/held-out exposures plus held-out agreement); all
+other cells read "insufficient evidence". Results: `docs/RESULTS_REAL.md`, run 2.

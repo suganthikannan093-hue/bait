@@ -19,3 +19,7 @@ table { width:100%; border-collapse:collapse; font-size:13px; } td, th { padding
 .recipe { font-size:15px; line-height:1.45; } .muted { color:var(--mute); font-size:13px; }
 footer { padding:14px 20px; color:var(--mute); font-size:12px; border-top:1px solid var(--line); }
 details summary { cursor:pointer; color:var(--mute); font-size:13px; margin-top:8px; }
+.badge.warn { color:var(--warn); border-color:var(--warn); }
+tr.dim td { color:var(--mute); }
+.panel svg[aria-label^="Calibration"] { max-width:380px; display:block; margin:0 auto; }
+.panel table { display:block; overflow-x:auto; } .panel table tbody, .panel table thead { display:table; width:100%; }
