@@ -90,6 +90,7 @@ def main(argv=None):
     d = sub.add_parser("demo", help="run the full pipeline on synthetic data")
     d.add_argument("--out", default="web/public/data/synthetic")
     d.add_argument("--series", type=int, default=120)
+    d.add_argument("--patch", help="only analyze synthetic matches on this patch (e.g. 9.10)")
     rl = sub.add_parser("real", help="run on local GRID data (outputs stay git-ignored)")
     rl.add_argument("--team", default="Cloud9")
     rl.add_argument("--out", default="out/real")
@@ -99,6 +100,8 @@ def main(argv=None):
     a = ap.parse_args(argv)
     if a.cmd == "demo":
         rounds, _, _ = make_league(n_series=a.series)
+        if a.patch is not None:
+            rounds = [r for r in rounds if r.patch == a.patch]
         res = build(rounds, "Cloud9", Path(a.out), "synthetic", min_rounds=0)
     else:
         from .real import load_rounds, team_names

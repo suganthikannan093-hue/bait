@@ -22,6 +22,7 @@ SPEED = 600.0  # cm/s
 TRIGGER_MULT = {0: 0.15, 1: 0.6, 2: 1.0, 3: 1.4}
 KILL_BONUS = 0.5
 ROLES = ["sentinel", "controller", "initiator", "duelist", "initiator"]
+PATCHES = ("9.10", "9.11")  # fictional labels, assigned consistently per series
 
 
 def _team_names(n: int) -> list[str]:
@@ -66,7 +67,9 @@ def make_league(n_teams: int = 8, n_series: int = 120, maps_per_series: int = 2,
             gid = f"{sid}-g{g}"
             for rn in range(rounds_per_map):
                 att, dfn = (teams[a], teams[b]) if (rn < rounds_per_map // 2) ^ (g % 2 == 1) else (teams[b], teams[a])
-                rounds.append(_round(rng, sid, gid, rn + 1, att, dfn, players, propensity, day.isoformat()))
+                r = _round(rng, sid, gid, rn + 1, att, dfn, players, propensity, day.isoformat())
+                r.patch = PATCHES[s % len(PATCHES)]
+                rounds.append(r)
     return rounds, players, propensity
 
 

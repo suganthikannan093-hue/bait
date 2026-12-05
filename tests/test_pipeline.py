@@ -120,3 +120,25 @@ def test_utility_burst_is_one_trigger_sized_by_casts():
               + [Cast(40.0, "a0", 0, 0, "u")], [], None, "")
     trigs = find_triggers(r, [z])
     assert [(t.type, t.t) for t in trigs] == [("util3", 20.0), ("util1", 40.0)]
+
+
+def test_demo_patch_filter(monkeypatch, tmp_path):
+    from bait import cli
+
+    rounds, _, _ = make_league(n_series=4, maps_per_series=1, rounds_per_map=2)
+    assert {r.patch for r in rounds} == {"9.10", "9.11"}
+    assert all(len({r.patch for r in rounds if r.series_id == sid}) == 1
+               for sid in {r.series_id for r in rounds})
+    captured = []
+    monkeypatch.setattr(cli, "make_league", lambda n_series: (rounds, {}, {}))
+    def fake_build(selected, *args, **kwargs):
+        captured.append(list(selected))
+        return {"maps": {}, "summary": {}}
+    monkeypatch.setattr(cli, "build", fake_build)
+
+    cli.main(["demo", "--out", str(tmp_path), "--patch", "9.10"])
+    assert captured[-1] == [r for r in rounds if r.patch == "9.10"]
+    cli.main(["demo", "--out", str(tmp_path), "--patch", "99.99"])
+    assert captured[-1] == []
+    cli.main(["demo", "--out", str(tmp_path)])
+    assert captured[-1] == rounds

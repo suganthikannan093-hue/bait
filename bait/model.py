@@ -71,6 +71,7 @@ class Round:
     date: str = ""  # ISO date, used for forward-in-time validation
     t0_abs: float = 0.0  # UTC epoch seconds of barrier drop (round clock 0)
     n_supp: int = 0      # position samples added from the ability supplement
+    patch: str = ""      # game patch, when available
 
     def defenders(self) -> list[str]:
         return [p for p, pl in self.players.items() if pl.team == self.defense_team]

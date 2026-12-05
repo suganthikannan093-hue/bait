@@ -34,6 +34,7 @@ meta/*.csv
 **/characters.csv
 # Pipeline outputs built from real GRID data go here and stay local.
 out/real/
+out/
 web/public/data/real/
 
 # Python

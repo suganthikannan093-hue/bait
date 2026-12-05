@@ -13,7 +13,7 @@ Bait models how fast each VALORANT defender rotates after Cloud9 shows info else
 Category 1 (VAL/GC): VALORANT Tactical Scouting, Utility Placement & Operator Profiler (own pro-tier scouting innovation)
 
 ## Built with (tags)
-python, numpy, zstandard, pytest, uv, typescript, vite, pycharm, junie ⚠ (only if the Junie session happens), grid, survival-analysis, elevenlabs (video narration)
+python, numpy, zstandard, pytest, uv, typescript, vite, pycharm, junie, grid, survival-analysis, elevenlabs (video narration)
 
 ## Try it out (links)
 - Code repository: https://github.com/suganthikannan093-hue/bait ⚠ must be made **public** before submitting (currently private)
@@ -42,7 +42,7 @@ Example (real GRID data): on Haven, VISA KRÜ Blaze's B anchors leave within 6 s
 - **Model:** league Kaplan-Meier baselines and a discrete-time hazard model with distance, man-advantage, trigger order and type, plus pooled team and player terms.
 - **Evidence rule** fixed before looking at held-out results (≥15 train, ≥6 held-out exposures, held-out direction must agree).
 - **Front end (TypeScript, Vite):** coach views with survival curves and a density-drawn map (no Riot artwork).
-- **JetBrains:** PyCharm project with shared run configurations and the pytest runner; PyCharm's inspection engine runs headless on the code (`scripts/inspect.sh`). ⚠ Junie: add one line describing the real Junie tasks once done. See `docs/JETBRAINS.md`.
+- **JetBrains:** PyCharm project with shared run configurations and the pytest runner; PyCharm's inspection engine runs headless on the code (`scripts/inspect.sh`). Junie (AI Ultimate, GPT-6.1 Terra Low) added the synthetic `bait demo --patch` filter, with a pytest, in 1m26s; the diff was reviewed in the IDE. See `docs/JETBRAINS.md`.
 - The GRID data never enters the repo: it is read from a local clone; `scripts/check_no_data.sh` guards every push.
 
 ### Methodology (short)
@@ -61,16 +61,16 @@ Bait treats "time until a defender leaves their site after an info trigger" as a
 Scouting claims need a held-out check. Team habits on a site survive roster changes better than individual players' habits.
 
 ### What's next for Bait
-VOD round lists for each card, patch and composition filters, and a printable pre-match sheet.
+VOD round lists for each card, composition filters, a patch filter in the coach views (the demo CLI already supports `--patch` on synthetic data), and a printable pre-match sheet.
 
 ## Hackathon questions (verify against the live form; field names not yet read)
 - **Which category?** Category 1 (VAL/GC)
-- **Which JetBrains tools did you use and what did each do?** PyCharm: project, run configurations, pytest runner, headless code inspections. ⚠ Junie / Air: fill in after use. (Full table: `docs/JETBRAINS.md`)
+- **Which JetBrains tools did you use and what did each do?** PyCharm: project, run configurations (including `pytest (synthetic)` and `bait demo (synthetic, patch 9.10)`), pytest runner, headless code inspections, and data-sharing off before the AI session. Junie: added `--patch` filtering to the synthetic demo CLI (`Round.patch`, fictional 9.10/9.11 labels, `test_demo_patch_filter`) in 1m26s; 12 tests passed; diff reviewed in the IDE. Air was not used. (Full table: `docs/JETBRAINS.md`)
 - **Did you use GRID data?** Yes: VALORANT series feeds and the ability supplement, read locally, never redistributed.
 - **Methodology write-up:** paste "Methodology (short)" above, link `docs/METHODOLOGY.md`.
-- **Bonus: Best AI-Powered Workflow Story (optional):** ⚠ link to `AI_SHOWCASE.md` in the public repo, only if there is a genuine Junie/Air story to tell (draft outline in `ai-showcase-outline.md`).
+- **Bonus: Best AI-Powered Workflow Story (optional):** ⚠ link to `AI_SHOWCASE.md` in the public repo (draft in `ai-showcase-outline.md`). There is now a genuine Junie story (the `--patch` filter). Publish the showcase only after the repo is public, which still needs approval.
 - **New or existing project?** New (first commit 22 Nov 2026, after the 17 Nov start).
 - **Team:** individual entry.
 
 ## Uploads
-- Thumbnail/gallery: screenshots of Scout opponent (Haven, VISA KRÜ Blaze), Self-scout (Lotus), Does it hold up? (Haven), PyCharm project view. Real-data screenshots are allowed in the submission (licence §4(b)); do not post them elsewhere.
+- Thumbnail/gallery: screenshots of Scout opponent (Haven, VISA KRÜ Blaze), Self-scout (Lotus), Does it hold up? (Haven), PyCharm project view, and Junie/data-sharing shots in `docs/screens/` (IDE only; no GRID data). Real-data app screenshots are allowed in the submission (licence §4(b)); do not post them elsewhere.

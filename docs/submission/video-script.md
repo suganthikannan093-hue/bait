@@ -1,14 +1,18 @@
 # Bait demo video: script and shot list
 
-Limit: **under 3:00**, public on YouTube (rules §Submission Requirements). Target: **2:36** (2:46 with the optional Junie line).
+Limit: **under 3:00**, public on YouTube (rules §Submission Requirements). Target: **2:46** with the Junie scene (the `--patch` session was recorded in stills and should be filmed for the cut). A 2:36 cut without shot 7b remains available if needed.
 Narration: ElevenLabs, voice **Katie – Clear & Confident Training Narrator** (`bvMZMnarbkfhNIELj5QP`), `eleven_multilingual_v2`. Files in `/workspace/bait-demo/` (not in the repo).
-- Full track: `/workspace/bait-demo/bait-narration-katie.mp3` (155.4 s)
-- With Junie line: `/workspace/bait-demo/bait-narration-katie-with-junie.mp3` (165.7 s) — use **only** if a real Junie session is filmed
+- Full track without Junie: `/workspace/bait-demo/bait-narration-katie.mp3` (155.4 s)
+- With Junie line (preferred): `/workspace/bait-demo/bait-narration-katie-with-junie.mp3` (165.7 s)
 - Per-shot clips: `/workspace/bait-demo/narration/NN-*.mp3`; timings in `/workspace/bait-demo/timeline.json`
+
+The existing Katie line for shot 7b already covers the Junie scene (9.24 s): "Junie, JetBrains' coding agent, took well-scoped tasks with a test attached, and every diff was reviewed in the IDE before it was merged." It does not name `--patch` out loud; the picture should show that feature. No new narration was generated, so the timeline is unchanged. Never use system TTS.
 
 No music. No Riot artwork or logos. Real GRID numbers are shown only inside the app.
 
-| # | Time (full track) | Picture | Narration |
+Times below follow the **with-junie** track. Shots 1–7 are at the same offsets on both tracks; shot 8 shifts by about 10 s when 7b is included.
+
+| # | Time (with-junie track) | Picture | Narration |
 |---|---|---|---|
 | 1 | 0:00–0:21 | Title card (`title-card.png`, 4 s) → app opens on Scout opponent, Haven | "Every VALORANT attack plan rests on one bet: if we show something at A, how fast does their B player leave? Today, coaches answer that by scrubbing VODs. Bait answers it with a rotation-timing model, built on official GRID data from eight hundred and eighteen pro series, and every number comes with its evidence." |
 | 2 | 0:21–0:44 | Pick opponent **VISA KRÜ Blaze** in the dropdown; scroll to "Team-level cards" → **B anchors**, row **2+ utility**: 53% ▲, league 27%, held-out 6/13, n 17/32. Slow zoom on that row. | "Pick a map and an opponent. Here's Haven, against VISA KRÜ Blaze, a Game Changers team. After two or more utility at A, their B anchors leave within six seconds in fifty-three percent of rounds: seventeen of thirty-two, where the league expects twenty-seven. And it holds up in their later series, which the model never saw: six of thirteen." |
@@ -16,8 +20,8 @@ No music. No Riot artwork or logos. Real GRID numbers are shown only inside the 
 | 4 | 1:01–1:21 | Map SVG, then scroll down to the player cards: survival curve, the table, a greyed "insufficient evidence" row (hover it to show the tooltip). | "The map is drawn from where players actually stand, not from game art. Each defender gets a card: where they anchor, their survival curve after every kind of trigger, and the sample size behind it. Anything that fails the evidence rule is greyed out as insufficient evidence, instead of being guessed." |
 | 5 | 1:21–1:43 | Click **Self-scout Cloud9 + Cloud9 GC**, switch map to **Lotus**. Show fakeability table, then "Team-level cards on lotus" → Cloud9 B anchors, 2+ utility row 0% (0/23). | "Now flip it around, and self-scout Cloud9. On Lotus, Cloud9's B anchors never left within six seconds after two or more utility at A. Zero of twenty-three, against a league rate of twenty-four percent. That's discipline worth keeping, and the same view shows which players are easiest to fake." |
 | 6 | 1:43–2:06 | Click **Does it hold up?**, map **Haven**: C-index 0.624 vs 0.548, Brier, then calibration chart. | "Does it hold up? The model trains on earlier series, and is tested forward in time on later ones. On Haven, it ranks who rotates first with a C-index of point six two, against point five five for the league baseline, and it beats that baseline on all twelve maps. The calibration chart puts predicted against what actually happened." |
-| 7 | 2:06–2:25 | **PyCharm** with the repo open: project tree (`.idea`, `bait/`, `tests/`), run-configuration dropdown, run **pytest (synthetic)** → green test runner (11 passed); terminal tab running `scripts/inspect.sh` briefly. | "Bait is built in PyCharm. The project ships its run configurations for the pipeline and the tests, so a judge can open it and press run. The pytest suite runs on synthetic matches, so it works without GRID data, and PyCharm's code inspections run headless from the command line." |
-| 7b | optional, 10 s | Junie panel with a real task and its diff review in PyCharm | "Junie, JetBrains' coding agent, took well-scoped tasks with a test attached, and every diff was reviewed in the IDE before it was merged." |
-| 8 | 2:26–2:36 | End card (`end-card.png`): "Bait · github.com/suganthikannan093-hue/bait · Built with JetBrains PyCharm and official GRID data · Not endorsed by Riot Games" | "Bait. Fakes that are tested, not guessed. Built with JetBrains and official GRID data, for Cloud9's coaches." |
+| 7 | 2:06–2:25 | **PyCharm** with the repo open: project tree (`.idea`, `bait/`, `tests/`), run-configuration dropdown, run **pytest (synthetic)** → green test runner (12 passed); terminal tab running `scripts/inspect.sh` briefly. | "Bait is built in PyCharm. The project ships its run configurations for the pipeline and the tests, so a judge can open it and press run. The pytest suite runs on synthetic matches, so it works without GRID data, and PyCharm's code inspections run headless from the command line." |
+| 7b | 2:26–2:35 | Junie panel for the real `--patch` task: the prompt (as in `docs/screens/junie-task.png`), then the 1m26s result and five-file diff (`junie-result.png`). Optionally run **bait demo (synthetic, patch 9.10)** (writes to git-ignored `out/synthetic-patch-910`, not the committed synthetic web file) or show the already-green **pytest (synthetic)** runner (`junie-tests.png`, 12 passed). Close any unused Trial tab. Do not open the GRID data folder. | "Junie, JetBrains' coding agent, took well-scoped tasks with a test attached, and every diff was reviewed in the IDE before it was merged." |
+| 8 | 2:36–2:46 | End card (`end-card.png`): "Bait · github.com/suganthikannan093-hue/bait · Built with JetBrains PyCharm and official GRID data · Not endorsed by Riot Games" | "Bait. Fakes that are tested, not guessed. Built with JetBrains and official GRID data, for Cloud9's coaches." |
 
 Note: the narration audio says "Visa Crew Blaze" (spelled phonetically for the voice); on screen it is VISA KRÜ Blaze.

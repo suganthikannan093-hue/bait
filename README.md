@@ -20,6 +20,7 @@ cd web && npm install && npm run dev
 ```
 
 `bait demo` writes aggregate JSON to `web/public/data/synthetic/`, which the web app reads.
+Use `uv run python -m bait demo --patch 9.10 --out out/synthetic-patch-910` to analyze only that synthetic patch (fictional labels `9.10` and `9.11`, assigned per series). An unknown patch produces an empty analysis. Default `--out` is the same folder as a full demo, so pass a different `--out` (or re-run without `--patch`) if you still need the unfiltered synthetic file for the web app.
 
 ## Built with JetBrains
 
