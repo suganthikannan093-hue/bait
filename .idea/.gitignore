@@ -1,0 +1,6 @@
+# per-user files (shared project settings are committed as JetBrains evidence)
+workspace.xml
+shelf/
+usage.statistics.xml
+dataSources*
+httpRequests/

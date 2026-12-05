@@ -5,7 +5,7 @@ from dataclasses import dataclass, asdict
 
 from .interp import first_crossing, position_at
 from .model import Round
-from .zones import Zone, hold_zone, zone_of
+from .zones import Zone, hold_zone
 
 TRIGGER_TYPES = ("util1", "util2", "util3", "kill", "sight")
 

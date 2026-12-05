@@ -37,6 +37,7 @@ def kmeans(pts: np.ndarray, k: int, seed: int = 0, iters: int = 100) -> tuple[np
         d2 = np.min(((pts[:, None, :] - np.array(centers)[None]) ** 2).sum(-1), axis=1)
         centers.append(pts[rng.choice(len(pts), p=d2 / d2.sum())])
     c = np.array(centers, dtype=float)
+    lab = np.argmin(((pts[:, None, :] - c[None]) ** 2).sum(-1), axis=1)
     for _ in range(iters):
         lab = np.argmin(((pts[:, None, :] - c[None]) ** 2).sum(-1), axis=1)
         new = np.array([pts[lab == j].mean(0) if np.any(lab == j) else c[j] for j in range(k)])

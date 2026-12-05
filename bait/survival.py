@@ -168,6 +168,7 @@ class HazardModel:
             if mx > 3:
                 step *= 3 / mx
             a = 1.0
+            new = obj
             while a > 1e-4:  # step-halving so the objective never gets worse
                 new = objective(beta + a * step)
                 if new >= obj - 1e-9:

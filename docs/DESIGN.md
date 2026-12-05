@@ -130,6 +130,8 @@ This is the organisers' "self-scouting" next-level item, done with the same vali
 
 ## 7. JetBrains tool use (required)
 
+> Status 6 Dec 2026: the PyCharm project (`.idea/`, run configurations, inspection profile) and headless inspections are in place; Junie/Air work starts once the hackathon codes are redeemed. Current, factual list: [`JETBRAINS.md`](JETBRAINS.md). The bullets below are the plan.
+
 * **PyCharm** for the analysis pipeline: debugger on the state reconstruction, the scientific/Jupyter view for survival plots, and the test runner for `tests/`.
 * **WebStorm** for the web front end.
 * **Junie** (JetBrains' AI coding agent) and **AI Assistant** inside the IDEs: Junie implements well-scoped tasks (GRID reader edge cases such as `!`-rollback events, the person-period expansion, the KM/Greenwood code, UI components) from a written task and its test, while I review diffs in the IDE. AI Assistant is used for in-editor explanations and test generation.

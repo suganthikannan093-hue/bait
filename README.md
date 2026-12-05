@@ -21,6 +21,10 @@ cd web && npm install && npm run dev
 
 `bait demo` writes aggregate JSON to `web/public/data/synthetic/`, which the web app reads.
 
+## Built with JetBrains
+
+Bait is a PyCharm project: open the repo in PyCharm and use the shared run configurations (`bait demo (synthetic)`, `pytest (synthetic)`, `web: npm run dev`). PyCharm's inspections run headless with `PYCHARM_HOME=... scripts/inspect.sh`. What each JetBrains tool did: [`docs/JETBRAINS.md`](docs/JETBRAINS.md). Approach and validation: [`docs/METHODOLOGY.md`](docs/METHODOLOGY.md).
+
 ## Using the real GRID data (after hackathon registration)
 
 The GRID data is licensed **for this hackathon only**. Never commit it, or anything extracted from it, to this repo.
@@ -48,6 +52,9 @@ Before every push: `git ls-files | grep -Ei '\.(zst|jsonl|parquet|sqlite|duckdb)
 | `tests/` | pytest suite (synthetic only) |
 | `web/` | Vite + TypeScript coach front end (no Riot artwork: the map is drawn from position density) |
 | `docs/DESIGN.md` | Design, modelling and judging rationale |
+| `docs/METHODOLOGY.md` | Methodology write-up (submission) |
+| `docs/JETBRAINS.md` | JetBrains tools and what each did |
+| `.idea/`, `.junie/` | JetBrains project settings and Junie guidelines (evidence) |
 
 ## Licence
 

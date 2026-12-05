@@ -109,9 +109,6 @@ def _round(rng, sid, gid, number, att, dfn, players, propensity, day) -> Round:
         att_move[p] = (lambda m1, m2: (lambda t: m1(t) if t < t_hit else m2(t)))(m1, m2)
     # defender rotations for those not anchored at the trigger site
     rot_start: dict[str, float] = {}
-    trig_t = tf if k_util > 0 else None
-    if kill_at_fake:
-        trig_t = tf if trig_t is None else trig_t
     for p in dps:
         if post_of[p] in (fake_site, "MID"):
             continue

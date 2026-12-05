@@ -91,10 +91,15 @@ function selfView(m: MapData): string {
   const rows = m.selfscout.fakeability.map((f) => `<tr class="${f.fakeability === null ? "dim" : ""}"><td>${esc(f.name)}</td>
     <td>${f.fakeability === null ? `<span class="badge warn">${INS}</span>` : `${f.fakeability >= 0 ? "+" : ""}${Math.round(f.fakeability * 100)} pts`}</td><td>${f.n}</td></tr>`).join("");
   const cards = own ? own.players.map((p) => data.players[p]).filter(Boolean).map((p) => playerCard(p, own)).join("") : "";
+  const ownSites = names.map((n) => [n, m.teams[n]] as const).filter(([, t]) => t)
+    .map(([n, t]) => Object.entries(t!.sites).map(([s, v]) => `<h3 style="margin:12px 0 4px">${esc(n)}: ${s} anchors (${v.defenders_per_round}/round)</h3>
+      <table>${cellHead("After … elsewhere")}<tbody>${v.cells.map((c) => cellRow(c)).join("")}</tbody></table>`).join("")).join("");
   return `<section class="panel"><h2>How fakeable is ${esc(data.focus_team)}?</h2>
       <p class="muted">"Left within 6s" after cheap utility elsewhere, minus the league-expected rate for the same situations, pooled over all maps. Only cells that pass the evidence rule count.</p>
       <table><thead><tr><th>Player</th><th>Fakeability</th><th>n</th></tr></thead><tbody>${rows}</tbody></table>
-      ${mapSvg(m)}</section>
+      ${mapSvg(m)}
+      <h2 style="margin-top:14px">Team-level cards on ${esc(state.map)}</h2>${ownSites || `<div class="muted">${INS}</div>`}
+      <p class="muted">${esc(data.rule.text)}</p></section>
     <section><div class="cards">${cards}</div></section>`;
 }
 
@@ -119,8 +124,17 @@ function proofView(m: MapData): string {
     <section class="panel"><h2>Calibration: P(rotate ≤ 6s)</h2>${calibrationSvg(v.calibration)}</section>`;
 }
 
+/** Keep the URL in sync so a coach can share the exact view (map, opponent, view, data). */
+function syncUrl() {
+  const q = new URLSearchParams(location.search);
+  q.set("view", state.view); q.set("map", state.map);
+  if (state.view === "opponent" && state.team) q.set("team", state.team); else q.delete("team");
+  history.replaceState(null, "", `${location.pathname}?${q.toString()}`);
+}
+
 function render() {
   controls();
+  syncUrl();
   const m = data.maps[state.map];
   const app = document.getElementById("app")!;
   app.innerHTML = state.view === "opponent" ? opponentView(m) : state.view === "self" ? selfView(m) : proofView(m);
@@ -139,4 +153,6 @@ async function boot() {
     : "Built from official GRID esports data (aggregates only). Not endorsed by Riot Games.";
   render();
 }
-boot();
+boot().catch((e: unknown) => {
+  document.getElementById("app")!.textContent = `Could not load the data file (${String(e)}). For real data, run the pipeline first (see README).`;
+});
