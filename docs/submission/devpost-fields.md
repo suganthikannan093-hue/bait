@@ -16,12 +16,12 @@ Category 1 (VAL/GC): VALORANT Tactical Scouting, Utility Placement & Operator Pr
 python, numpy, zstandard, pytest, uv, typescript, vite, pycharm, junie, grid, survival-analysis, elevenlabs (video narration)
 
 ## Try it out (links)
-- Code repository: https://github.com/suganthikannan093-hue/bait ⚠ must be made **public** before submitting (currently private)
+- Code repository: https://github.com/suganthikannan093-hue/bait
 - Working demo: ⚠ a public build on **synthetic data only** (GRID licence §3(a) forbids putting GRID-derived data on a website; §4(b) allows showing results to judges in the video/demo). Judges run real data locally with the README steps.
-- Video: ⚠ YouTube link (public), under 3:00
+- Video: https://youtu.be/JK4dY-r5EE4 (public, 2:46)
 
 ## Video demo link
-⚠ YouTube URL after upload (public, < 3 minutes)
+https://youtu.be/JK4dY-r5EE4
 
 ## About the project (story, Markdown)
 
@@ -68,7 +68,7 @@ VOD round lists for each card, composition filters, a patch filter in the coach 
 - **Which JetBrains tools did you use and what did each do?** PyCharm: project, run configurations (including `pytest (synthetic)` and `bait demo (synthetic, patch 9.10)`), pytest runner, headless code inspections, and data-sharing off before the AI session. Junie: added `--patch` filtering to the synthetic demo CLI (`Round.patch`, fictional 9.10/9.11 labels, `test_demo_patch_filter`) in 1m26s; 12 tests passed; diff reviewed in the IDE. Air was not used. (Full table: `docs/JETBRAINS.md`)
 - **Did you use GRID data?** Yes: VALORANT series feeds and the ability supplement, read locally, never redistributed.
 - **Methodology write-up:** paste "Methodology (short)" above, link `docs/METHODOLOGY.md`.
-- **Bonus: Best AI-Powered Workflow Story (optional):** ⚠ link to `AI_SHOWCASE.md` in the public repo (draft in `ai-showcase-outline.md`). There is now a genuine Junie story (the `--patch` filter). Publish the showcase only after the repo is public, which still needs approval.
+- **Bonus: Best AI-Powered Workflow Story (optional):** [`AI_SHOWCASE.md`](https://github.com/suganthikannan093-hue/bait/blob/main/AI_SHOWCASE.md) — Junie added the synthetic `bait demo --patch` filter (PyCharm, data-sharing off; Air was not used). Demo video: https://youtu.be/JK4dY-r5EE4.
 - **New or existing project?** New (first commit 22 Nov 2026, after the 17 Nov start).
 - **Team:** individual entry.
 

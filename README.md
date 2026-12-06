@@ -6,6 +6,8 @@
 
 Built for the Cloud9 x JetBrains *Sky's The Limit* Hackathon 2026, Category 1 (VALORANT / Game Changers).
 
+Demo video: https://youtu.be/JK4dY-r5EE4
+
 ## Status
 
 Pipeline runs end to end on the real GRID VALORANT feeds (818 valid series, 40,633 rounds) and on **synthetic** matches (so the repo works without GRID data). See [`docs/DESIGN.md`](docs/DESIGN.md) and the first real-data results in [`docs/RESULTS_REAL.md`](docs/RESULTS_REAL.md).
@@ -52,6 +54,7 @@ Before every push: `git ls-files | grep -Ei '\.(zst|jsonl|parquet|sqlite|duckdb)
 | `bait/` | Python pipeline: GRID reader, synthetic generator, zones, interpolation, triggers, survival model, validation, coach cards |
 | `tests/` | pytest suite (synthetic only) |
 | `web/` | Vite + TypeScript coach front end (no Riot artwork: the map is drawn from position density) |
+| `AI_SHOWCASE.md` | JetBrains AI showcase (Junie `--patch` task, PyCharm, data-sharing off) |
 | `docs/DESIGN.md` | Design, modelling and judging rationale |
 | `docs/METHODOLOGY.md` | Methodology write-up (submission) |
 | `docs/JETBRAINS.md` | JetBrains tools and what each did |
