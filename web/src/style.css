@@ -23,3 +23,15 @@ details summary { cursor:pointer; color:var(--mute); font-size:13px; margin-top:
 tr.dim td { color:var(--mute); }
 .panel svg[aria-label^="Calibration"] { max-width:380px; display:block; margin:0 auto; }
 .panel table { display:block; overflow-x:auto; } .panel table tbody, .panel table thead { display:table; width:100%; }
+
+.licence-banner {
+  background: #3d2f0b;
+  color: #f0d48a;
+  border-bottom: 1px solid #d29922;
+  text-align: center;
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  padding: 10px 16px;
+  line-height: 1.4;
+}

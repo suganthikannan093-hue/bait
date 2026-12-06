@@ -143,14 +143,19 @@ function render() {
 
 async function boot() {
   const q = new URLSearchParams(location.search);
-  const src = q.get("data") ?? "synthetic";
+  // Public builds ship synthetic data only (GRID licence forbids publishing real feeds).
+  // Locally, `?data=real` still works if you have generated the git-ignored real file.
+  const src = import.meta.env.PROD ? "synthetic" : (q.get("data") ?? "synthetic");
   data = await (await fetch(`/data/${src}/bait.json`)).json();
+  if (import.meta.env.PROD && data.source !== "synthetic") {
+    throw new Error("Refusing to render non-synthetic data in a production build.");
+  }
   state.map = q.get("map") && data.maps[q.get("map")!] ? q.get("map")! : Object.keys(data.maps)[0];
   state.team = q.get("team") ?? "";
   if (q.get("view")) state.view = q.get("view") as View;
   document.getElementById("foot")!.textContent = data.source === "synthetic"
-    ? "Synthetic demo data (fictional map, teams and players). Real numbers come from GRID data, which is never redistributed."
-    : "Built from official GRID esports data (aggregates only). Not endorsed by Riot Games.";
+    ? "Demo on synthetic data (fictional map, teams and players). Real GRID data is not published (licence)."
+    : "Built from official GRID esports data (aggregates only). Not endorsed by Riot Games. Local-only; never deploy this view.";
   render();
 }
 boot().catch((e: unknown) => {

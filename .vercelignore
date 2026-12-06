@@ -1,0 +1,16 @@
+# GRID-derived outputs — never upload, even if present locally
+web/public/data/real/
+web/dist/data/real/
+out/
+out/real/
+grid-data/
+**/data/real/
+*.zst
+*.jsonl
+*.parquet
+
+# Local-only
+.venv/
+node_modules/
+.pytest_cache/
+.git/

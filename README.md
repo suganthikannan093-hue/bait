@@ -8,6 +8,10 @@ Built for the Cloud9 x JetBrains *Sky's The Limit* Hackathon 2026, Category 1 (V
 
 Demo video: https://youtu.be/JK4dY-r5EE4
 
+Public demo (synthetic data only): https://bait-demo-five.vercel.app
+
+The live site is a static build of the Vite coach UI on freshly generated synthetic matches (fictional map Synthwave, fictional teams and players). A banner on the page states: *Demo on synthetic data — real GRID data is not published (licence).* Real GRID outputs are git-ignored, stripped from production builds, and are not deployed.
+
 ## Status
 
 Pipeline runs end to end on the real GRID VALORANT feeds (818 valid series, 40,633 rounds) and on **synthetic** matches (so the repo works without GRID data). See [`docs/DESIGN.md`](docs/DESIGN.md) and the first real-data results in [`docs/RESULTS_REAL.md`](docs/RESULTS_REAL.md).

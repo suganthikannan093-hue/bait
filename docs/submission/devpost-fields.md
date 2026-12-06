@@ -17,7 +17,7 @@ python, numpy, zstandard, pytest, uv, typescript, vite, pycharm, junie, grid, su
 
 ## Try it out (links)
 - Code repository: https://github.com/suganthikannan093-hue/bait
-- Working demo: ⚠ a public build on **synthetic data only** (GRID licence §3(a) forbids putting GRID-derived data on a website; §4(b) allows showing results to judges in the video/demo). Judges run real data locally with the README steps.
+- Working demo: https://bait-demo-five.vercel.app (public, **synthetic data only**; GRID licence §3(a) forbids putting GRID-derived data on a website; §4(b) allows showing results to judges in the video/demo). Judges run real data locally with the README steps.
 - Video: https://youtu.be/JK4dY-r5EE4 (public, 2:46)
 
 ## Video demo link
